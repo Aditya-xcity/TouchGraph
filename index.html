@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore five mathematical graphs through interactive sound.">
+<meta name="theme-color" content="#eef1fa">
+<title>TouchGraph — Mathematics beyond sight</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%234c42da'/%3E%3Cpath d='M8 20h5l3-8 5 16 4-13 3 5h4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to graph</a>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon" data-icon="wave"></span><div><strong>TouchGraph</strong><small>Mathematics beyond sight.</small></div></div>
+  <nav aria-label="Explore graphs"><h2>Explore</h2><div id="graph-list"></div></nav>
+  <div class="sidebar-footer"><button id="open-settings"><span data-icon="settings"></span>Accessibility</button><button id="open-tutorial"><span data-icon="help"></span>Sound tutorial</button></div>
+</aside>
+<main id="workspace" tabindex="-1">
+  <header class="topbar"><span><span data-icon="chart"></span> Graph Explorer</span><button id="theme" aria-label="Toggle dark appearance" class="icon-button"><span data-icon="moon"></span></button></header>
+  <div class="content">
+  <header class="graph-heading">
+    <div><div class="category" id="category"></div><h1 id="title"></h1><p id="description"></p></div>
+    <div id="equation" class="equation"></div>
+  </header>
+  <section class="card graph-card" aria-labelledby="plot-heading">
+    <div class="card-head"><h2 id="plot-heading">Interactive graph</h2><span id="state" class="status" role="status">Ready</span></div>
+    <div id="lines" hidden><label for="line-mode">Listen to</label><select id="line-mode"><option value="both">Both lines</option><option value="rise">Rising line</option><option value="fall">Falling line</option></select></div>
+    <div id="plot"><svg id="graph" aria-hidden="true"></svg></div>
+    <div class="plot-footer"><span id="instructions"><span data-icon="pointer"></span> Drag the graph or use the arrow keys to explore</span><button id="read-point" title="Read the current point"><span data-icon="speaker"></span> Read point</button></div>
+  </section>
+  <section class="card sound-card" aria-labelledby="sound-heading">
+    <div class="sound-visual"><h2 id="sound-heading"><span data-icon="wave"></span> Live sound</h2><canvas id="waveform" aria-hidden="true"></canvas></div>
+    <dl><div><dt>Coordinates</dt><dd id="coords"></dd></div><div><dt>Frequency</dt><dd id="frequency"></dd></div></dl>
+    <div class="pitch"><div><span>Low pitch</span><span>High pitch</span></div><div class="pitch-track" aria-hidden="true"><i id="pitch-one"></i><i id="pitch-two" hidden></i></div></div>
+  </section>
+  <section class="card transport" aria-label="Playback controls">
+    <label class="seek-label" for="seek">Graph position</label>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-describedby="keyboard-help description">
+    <p class="sr" id="keyboard-help">Use Left and Right to explore, Home and End to jump, Space to play or pause, and Escape to stop. Use Read point for a spoken reading.</p>
+    <div class="controls">
+      <div class="control-group"><button id="play" class="primary"><span data-icon="play"></span><span>Play</span></button><button class="icon-button reset" id="restart" aria-label="Restart" title="Restart"><span data-icon="restart"></span></button></div>
+      <div class="control-group options"><label><span class="sr">Playback speed</span><select data-pref="speed"><option value=".5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><label class="volume"><span data-icon="speaker"></span><span class="sr">Volume</span><input type="range" data-pref="volume" min="0" max="100"></label><button id="narration" aria-pressed="false" title="Toggle coordinate narration"><span data-icon="voice"></span><span>Narration</span></button></div>
+    </div>
+  </section>
+  <div id="announcement" class="sr" role="status"></div>
+  </div>
+</main>
+</div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dialog-head"><h2 id="settings-title">Accessibility</h2><button data-close class="icon-button" aria-label="Close settings"><span data-icon="close"></span></button></div>
+  <label>Appearance<select data-pref="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Voice narration<input type="checkbox" data-pref="voice"></label>
+  <label>Coordinate announcements<input type="checkbox" data-pref="announce"></label>
+  <label>High contrast<input type="checkbox" data-pref="contrast"></label>
+  <label>Larger text<input type="checkbox" data-pref="large"></label>
+  <label>Reduce motion<input type="checkbox" data-pref="motion"></label>
+  <label>Haptic feedback <small id="haptic-note"></small><input type="checkbox" data-pref="haptic" aria-describedby="haptic-note"></label>
+  <label>Audio volume<input type="range" data-pref="volume" min="0" max="100"></label>
+  <label>Playback speed<select data-pref="speed"><option value=".5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+</dialog>
+<dialog id="tutorial" aria-labelledby="tutorial-title">
+  <div class="tutorial-icon" data-icon="wave"></div>
+  <h2 id="tutorial-title" tabindex="-1" autofocus>Hear the shape of a graph</h2>
+  <p>Higher positions sound higher. Lower positions sound lower. Trace a graph or use the arrow keys to hear its shape. Short sounds mark crossings, peaks, valleys and intersections.</p>
+  <button id="demo"><span data-icon="play"></span><span>Play sound demo</span></button>
+  <div class="tutorial-actions"><button data-close>Skip tutorial</button><button data-close class="primary">Start exploring</button></div>
+</dialog>
+</body>
+</html>
